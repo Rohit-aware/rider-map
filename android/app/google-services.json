@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "745323831838",
+    "project_id": "react-native-maps-69c69",
+    "storage_bucket": "react-native-maps-69c69.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:745323831838:android:966dd8fe1f583fd2c1840f",
+        "android_client_info": {
+          "package_name": "com.rider.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAq1az-4Zceqh-t4LDsQHKmBPrJR_7-lvM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
