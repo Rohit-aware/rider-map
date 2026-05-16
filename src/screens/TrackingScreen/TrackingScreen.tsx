@@ -1,4 +1,5 @@
 import { View, StyleSheet, StatusBar, Pressable } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TrackingMap } from '../../components/Map/TrackingMap';
 import { TrackingBottomSheet } from '../../ride/components/TrackingBottomSheet';
@@ -11,6 +12,7 @@ import { FareTicker } from '../../components/UI/FareTicker';
 import { SimulationDevToolsProvider } from '../../components/Debug/SimulationDevTools';
 
 const TrackingView = () => {
+  const navigation = useNavigation<any>();
   const { confirmBooking, cancelRide, extendRide, endRide, completeRating, handleOpenSheet, handleSelectCaptain, sheetRef } = useRideLifecycle();
 
   return (
@@ -30,6 +32,7 @@ const TrackingView = () => {
         onSelect={handleSelectCaptain}
         onConfirm={confirmBooking}
         onCancel={cancelRide}
+        onSearchDestination={() => navigation.navigate('PlaceSearch')}
       />
 
       <ExtensionBottomSheet

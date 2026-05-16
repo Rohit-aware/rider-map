@@ -9,6 +9,7 @@ const initialState: TrackingState = {
   captainLocation: null,
   captainBearing: 0,
   destination: null,
+  selectedDestination: null,
   routeCoordinates: [],
   segments: [],
   activeSegmentId: null,
@@ -65,5 +66,7 @@ export const useTrackingStore = create<TrackingStore>((set) => ({
       totalFare: base + extra,
     }),
   setSimulationMode: (enabled: boolean) => set({ isSimulationMode: enabled }),
+  setSelectedDestination: (selectedDestination: TrackingState['selectedDestination']) => set({ selectedDestination }),
+  clearSelectedDestination: () => set({ selectedDestination: null }),
   reset: () => set(initialState),
 }));

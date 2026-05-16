@@ -24,33 +24,44 @@ interface CaptainListProps {
   captains: Captain[];
   onSelect: (captain: Captain) => void;
   onBook: () => void;
+  onSearchDestination: () => void;
 }
 
-const RouteHeader: React.FC = () => (
-  <View style={styles.routeCard}>
-    <View style={styles.routeContent}>
-      <View style={styles.routeIndicator}>
-        <View style={styles.pickupDot} />
-        <View style={styles.routeDottedLine} />
-        <View style={styles.destDot} />
-      </View>
-      <View style={styles.routeLabels}>
-        <View style={styles.routeRow}>
-          <Text style={styles.routeLabelMuted}>From</Text>
-          <Text style={styles.routeAddress}>Pickup Location</Text>
+const RouteHeader: React.FC<{ onSearchDestination: () => void }> = ({ onSearchDestination }) => {
+  const selectedDestination = useTrackingStore((s) => s.selectedDestination);
+
+  return (
+    <TouchableOpacity 
+      style={styles.routeCard} 
+      activeOpacity={0.8}
+      onPress={onSearchDestination}
+    >
+      <View style={styles.routeContent}>
+        <View style={styles.routeIndicator}>
+          <View style={styles.pickupDot} />
+          <View style={styles.routeDottedLine} />
+          <View style={styles.destDot} />
         </View>
-        <View style={styles.routeDivider} />
-        <View style={styles.routeRow}>
-          <Text style={styles.routeLabelMuted}>To</Text>
-          <Text style={styles.routeAddress}>Destination</Text>
+        <View style={styles.routeLabels}>
+          <View style={styles.routeRow}>
+            <Text style={styles.routeLabelMuted}>From</Text>
+            <Text style={styles.routeAddress}>Pickup Location</Text>
+          </View>
+          <View style={styles.routeDivider} />
+          <View style={styles.routeRow}>
+            <Text style={styles.routeLabelMuted}>To</Text>
+            <Text style={styles.routeAddress} numberOfLines={1}>
+              {selectedDestination?.name || 'Destination'}
+            </Text>
+          </View>
         </View>
       </View>
-    </View>
-    <TouchableOpacity style={styles.swapBtn} activeOpacity={0.6}>
-      <Text style={styles.swapIcon}>⇅</Text>
+      <View style={styles.swapBtn}>
+        <Text style={styles.swapIcon}>⇅</Text>
+      </View>
     </TouchableOpacity>
-  </View>
-);
+  );
+};
 
 interface RideCardProps {
   captain: Captain;
@@ -127,6 +138,7 @@ export const CaptainList: React.FC<CaptainListProps> = ({
   captains,
   onSelect,
   onBook,
+  onSearchDestination,
 }) => {
   const selectedCaptain = useTrackingStore((s) => s.captain);
   const selectedIndex = selectedCaptain
@@ -147,7 +159,7 @@ export const CaptainList: React.FC<CaptainListProps> = ({
 
   return (
     <View style={styles.container}>
-      <RouteHeader />
+      <RouteHeader onSearchDestination={onSearchDestination} />
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Near by rides</Text>
         <TouchableOpacity style={styles.scheduleBtn} activeOpacity={0.6}>

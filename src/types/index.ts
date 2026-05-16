@@ -85,6 +85,7 @@ export interface TrackingState {
   extraFare: number;
   totalFare: number;
   isSimulationMode: boolean;
+  selectedDestination: { latitude: number; longitude: number; name: string; address: string } | null;
 }
 
 export interface TrackingActions {
@@ -104,5 +105,7 @@ export interface TrackingActions {
   setRideId: (id: string | null) => void;
   updateFare: (base: number, extra: number) => void;
   setSimulationMode: (enabled: boolean) => void;
+  setSelectedDestination: (dest: { latitude: number; longitude: number; name: string; address: string } | null) => void;
+  clearSelectedDestination: () => void;
   reset: () => void;
 }
