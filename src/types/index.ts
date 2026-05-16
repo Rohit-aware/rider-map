@@ -1,8 +1,14 @@
+/** Represents a geographic coordinate. */
 export interface LatLng {
+  /** Latitude in degrees. */
   latitude: number;
+  /** Longitude in degrees. */
   longitude: number;
 }
 
+/**
+ * Defines the possible states of a ride lifecycle.
+ */
 export type RideStatus =
   | 'searching'
   | 'captains_nearby'
@@ -16,20 +22,36 @@ export type RideStatus =
   | 'destination_reached'
   | 'decision_pending'
   | 'extra_route_active'
+  | 'rating_pending'
   | 'completed';
 
-export type RouteSegmentType = 'original' | 'extension';
+export type RouteSegmentType = 'pickup' | 'original' | 'extension';
 
+/**
+ * Represents a single segment of a ride route.
+ */
 export interface RouteSegment {
+  /** Unique identifier for the segment. */
   id: string;
+  /** Type of the segment (original or extension). */
   type: RouteSegmentType;
+  /** Array of coordinates defining the segment path. */
   coordinates: LatLng[];
+  /** Color used to render the segment on the map. */
   color: string;
-  isCompleted: boolean;
+  /** The index of the last coordinate reached by the vehicle in this segment. */
+  travelledIndex: number;
+  /** Whether the segment has been fully completed. */
+  completed: boolean;
+  /** Visual state of the segment. If 'hidden', it should be transparent. */
+  visualState?: 'visible' | 'hidden';
 }
 
 export type VehicleType = 'car' | 'auto' | 'scooty' | 'bluetaxi' | 'taxi';
 
+/**
+ * Represents a vehicle captain.
+ */
 export interface Captain {
   id: string;
   name: string;
@@ -52,8 +74,7 @@ export interface TrackingState {
   destination: LatLng | null;
   routeCoordinates: LatLng[];
   segments: RouteSegment[];
-  activeSegmentIndex: number;
-  travelledIndex: number;
+  activeSegmentId: string | null;
   eta: number;
   distance: number;
   captain: Captain | null;
@@ -63,7 +84,6 @@ export interface TrackingState {
   baseFare: number;
   extraFare: number;
   totalFare: number;
-  isExtraPromptVisible: boolean;
   isSimulationMode: boolean;
 }
 
@@ -73,8 +93,9 @@ export interface TrackingActions {
   setStatus: (status: RideStatus) => void;
   setRoute: (coords: LatLng[]) => void;
   addSegment: (segment: RouteSegment) => void;
+  updateSegment: (id: string, updates: Partial<RouteSegment>) => void;
+  hideSegments: () => void;
   clearSegments: () => void;
-  setTravelledIndex: (index: number) => void;
   setEta: (eta: number) => void;
   setDistance: (distance: number) => void;
   setCaptain: (captain: Captain | null) => void;
@@ -82,8 +103,6 @@ export interface TrackingActions {
   setDestination: (dest: LatLng) => void;
   setRideId: (id: string | null) => void;
   updateFare: (base: number, extra: number) => void;
-  setExtraPromptVisible: (visible: boolean) => void;
   setSimulationMode: (enabled: boolean) => void;
   reset: () => void;
 }
-

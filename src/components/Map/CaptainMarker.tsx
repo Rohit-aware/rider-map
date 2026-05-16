@@ -1,6 +1,6 @@
 import React from 'react';
 import { SharedValue } from 'react-native-reanimated';
-import { useTrackingStore } from '../../store/trackingStore';
+import { useTrackingStore } from '../../ride/store/trackingStore';
 import { VehicleMarkerRenderer } from './markers';
 import { VehicleAnimatedState } from './animators';
 

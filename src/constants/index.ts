@@ -22,7 +22,7 @@ export const GPS_UPDATE_INTERVAL_MS = 1000;
 export const SIMULATION_SUB_STEPS = 20;
 export const ANIMATION_DURATION_MS = 50; // Exactly match 1000/20 interval
 export const SEGMENT_STEP_MS = 16;
-export const SEARCH_DELAY_MS = 5000;
+export const SEARCH_DELAY_MS = 2000;
 
 
 export const COLORS = {

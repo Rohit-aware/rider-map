@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import Geolocation from 'react-native-geolocation-service';
-import { useTrackingStore } from '../store/trackingStore';
+import { useTrackingStore } from '../ride/store/trackingStore';
 import { useLocationPermissions } from './useLocationPermissions';
 import { LatLng } from '../types';
 import { logger } from '../utils/logger';
