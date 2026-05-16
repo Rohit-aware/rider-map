@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useCallback } from 'react';
-import { useTrackingStore } from '../../store/trackingStore';
+import { useTrackingStore } from '../../ride/store/trackingStore';
 
 interface SimulationContextType {
   isSimulationMode: boolean;

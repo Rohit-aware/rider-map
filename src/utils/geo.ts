@@ -1,5 +1,12 @@
 import { LatLng } from '../types';
 
+/**
+ * Calculates the initial bearing (azimuth) from one point to another.
+ * 
+ * @param from - Starting coordinates.
+ * @param to - Destination coordinates.
+ * @returns The bearing in degrees (0-360).
+ */
 export function getBearing(from: LatLng, to: LatLng): number {
   'worklet'
   const toRad = (d: number) => (d * Math.PI) / 180;
@@ -14,6 +21,16 @@ export function getBearing(from: LatLng, to: LatLng): number {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
+/**
+ * Calculates a predictive bearing by looking ahead on a route from the current location.
+ * Useful for smooth rotation transitions during movement.
+ * 
+ * @param routePoints - Array of coordinates defining the route.
+ * @param currentIndex - Current index in the routePoints array.
+ * @param currentLocation - Current precise location.
+ * @param lookaheadMeters - Distance in meters to look ahead for the target bearing.
+ * @returns The target bearing in degrees.
+ */
 export function getPredictiveBearing(
   routePoints: LatLng[],
   currentIndex: number,
@@ -55,6 +72,13 @@ export function getPredictiveBearing(
   return getBearing(currentLocation, targetPoint);
 }
 
+/**
+ * Calculates the Haversine distance between two points in meters.
+ * 
+ * @param from - Starting coordinates.
+ * @param to - Destination coordinates.
+ * @returns The distance in meters.
+ */
 export function getDistanceMeters(from: LatLng, to: LatLng): number {
   'worklet';
   const R = 6371000;
@@ -69,6 +93,14 @@ export function getDistanceMeters(from: LatLng, to: LatLng): number {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/**
+ * Linearly interpolates between two sets of coordinates.
+ * 
+ * @param from - Starting coordinates.
+ * @param to - Ending coordinates.
+ * @param t - Interpolation factor (0.0 to 1.0).
+ * @returns The interpolated coordinates.
+ */
 export function lerpLatLng(from: LatLng, to: LatLng, t: number): LatLng {
   'worklet';
   return {
@@ -77,6 +109,12 @@ export function lerpLatLng(from: LatLng, to: LatLng, t: number): LatLng {
   };
 }
 
+/**
+ * Normalizes an angle to the range [0, 360).
+ * 
+ * @param angle - The angle in degrees.
+ * @returns The normalized angle.
+ */
 export function normalizeAngle(angle: number): number {
   'worklet';
   let a = angle % 360;
@@ -84,18 +122,41 @@ export function normalizeAngle(angle: number): number {
   return a;
 }
 
+/**
+ * Calculates the shortest difference between two angles.
+ * 
+ * @param from - Starting angle in degrees.
+ * @param to - Target angle in degrees.
+ * @returns The shortest signed delta in degrees.
+ */
 export function getShortestAngleDelta(from: number, to: number): number {
   'worklet';
   const diff = (to - from + 180) % 360 - 180;
   return diff < -180 ? diff + 360 : diff;
 }
 
+/**
+ * Linearly interpolates between two bearings using the shortest path.
+ * 
+ * @param from - Starting bearing in degrees.
+ * @param to - Ending bearing in degrees.
+ * @param t - Interpolation factor (0.0 to 1.0).
+ * @returns The interpolated bearing.
+ */
 export function lerpBearing(from: number, to: number, t: number): number {
   'worklet';
   const delta = getShortestAngleDelta(from, to);
   return normalizeAngle(from + delta * t);
 }
 
+/**
+ * Offsets a location by a specified distance in kilometers.
+ * 
+ * @param center - The base coordinates.
+ * @param latOffsetKm - Latitude offset in kilometers.
+ * @param lngOffsetKm - Longitude offset in kilometers.
+ * @returns The offset coordinates.
+ */
 export function offsetLatLng(
   center: LatLng,
   latOffsetKm: number,
@@ -111,6 +172,12 @@ export function offsetLatLng(
   };
 }
 
+/**
+ * Formats a duration in seconds into a human-readable ETA string.
+ * 
+ * @param seconds - Duration in seconds.
+ * @returns A formatted string (e.g., "12s", "5 min", "1h 20m").
+ */
 export function formatEta(seconds: number): string {
   const roundedSeconds = Math.round(seconds);
   if (roundedSeconds < 60) return `${roundedSeconds}s`;
@@ -120,11 +187,23 @@ export function formatEta(seconds: number): string {
   return `${hrs}h ${mins % 60}m`;
 }
 
+/**
+ * Formats a distance in meters into a human-readable string.
+ * 
+ * @param meters - Distance in meters.
+ * @returns A formatted string (e.g., "500m", "1.2km").
+ */
 export function formatDistance(meters: number): string {
   if (meters < 1000) return `${Math.round(meters)}m`;
   return `${(meters / 1000).toFixed(1)}km`;
 }
 
+/**
+ * Decodes a Google Maps encoded polyline string into an array of coordinates.
+ * 
+ * @param encoded - The encoded polyline string.
+ * @returns An array of LatLng coordinates.
+ */
 export function decodePolyline(encoded: string): LatLng[] {
   const points: LatLng[] = [];
   let index = 0;
@@ -155,6 +234,12 @@ export function decodePolyline(encoded: string): LatLng[] {
   return points;
 }
 
+/**
+ * Computes the total distance of a route defined by an array of coordinates.
+ * 
+ * @param coords - Array of coordinates.
+ * @returns Total distance in meters.
+ */
 export function computeRouteDistanceMeters(coords: LatLng[]): number {
   return coords.reduce((acc, pt, i) => {
     if (i === 0) return acc;
@@ -162,6 +247,13 @@ export function computeRouteDistanceMeters(coords: LatLng[]): number {
   }, 0);
 }
 
+/**
+ * Simplifies a polyline using the Douglas-Peucker algorithm.
+ * 
+ * @param points - Array of coordinates.
+ * @param epsilon - Distance tolerance.
+ * @returns A simplified array of coordinates.
+ */
 export function simplifyPolyline(points: LatLng[], epsilon: number): LatLng[] {
   if (points.length <= 2) return points;
 
@@ -216,6 +308,13 @@ function perpendicularDistance(point: LatLng, lineStart: LatLng, lineEnd: LatLng
   );
 }
 
+/**
+ * Generates a random coordinate within a specified distance from a center point.
+ * 
+ * @param center - The center coordinates.
+ * @param distanceKm - The maximum distance in kilometers.
+ * @returns A random nearby coordinate.
+ */
 export function getRandomNearbyLocation(center: LatLng, distanceKm: number): LatLng {
   const radius = distanceKm / 111;
   const angle = Math.random() * Math.PI * 2;
@@ -225,3 +324,40 @@ export function getRandomNearbyLocation(center: LatLng, distanceKm: number): Lat
     longitude: center.longitude + r * Math.cos(angle) / Math.cos(center.latitude * Math.PI / 180),
   };
 }
+
+/**
+ * Computes a destination point given a start point, distance, and bearing.
+ * 
+ * @param start - Starting coordinates.
+ * @param distanceKm - Distance to travel in kilometers.
+ * @param bearingDegrees - Bearing in degrees.
+ * @returns The destination coordinates.
+ */
+export function computeDestinationPoint(
+  start: LatLng,
+  distanceKm: number,
+  bearingDegrees: number
+): LatLng {
+  const R = 6371; // Earth's radius in km
+  const brng = (bearingDegrees * Math.PI) / 180;
+  const lat1 = (start.latitude * Math.PI) / 180;
+  const lon1 = (start.longitude * Math.PI) / 180;
+
+  const lat2 = Math.asin(
+    Math.sin(lat1) * Math.cos(distanceKm / R) +
+      Math.cos(lat1) * Math.sin(distanceKm / R) * Math.cos(brng)
+  );
+
+  const lon2 =
+    lon1 +
+    Math.atan2(
+      Math.sin(brng) * Math.sin(distanceKm / R) * Math.cos(lat1),
+      Math.cos(distanceKm / R) - Math.sin(lat1) * Math.sin(lat2)
+    );
+
+  return {
+    latitude: (lat2 * 180) / Math.PI,
+    longitude: (lon2 * 180) / Math.PI,
+  };
+}
+

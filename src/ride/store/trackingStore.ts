@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { TrackingState, TrackingActions, LatLng, RideStatus, Captain, RouteSegment } from '../types';
+import { TrackingState, TrackingActions, LatLng, RideStatus, Captain, RouteSegment } from '../../types';
 
 type TrackingStore = TrackingState & TrackingActions;
 
@@ -11,8 +11,7 @@ const initialState: TrackingState = {
   destination: null,
   routeCoordinates: [],
   segments: [],
-  activeSegmentIndex: 0,
-  travelledIndex: 0,
+  activeSegmentId: null,
   eta: 0,
   distance: 0,
   captain: null,
@@ -21,10 +20,13 @@ const initialState: TrackingState = {
   baseFare: 0,
   extraFare: 0,
   totalFare: 0,
-  isExtraPromptVisible: false,
   isSimulationMode: false,
 };
 
+/**
+ * Central store for tracking the state and actions of an active ride.
+ * Uses Zustand for efficient state management and reactivity.
+ */
 export const useTrackingStore = create<TrackingStore>((set) => ({
   ...initialState,
   setUserLocation: (loc: LatLng) => set({ userLocation: loc }),
@@ -33,9 +35,15 @@ export const useTrackingStore = create<TrackingStore>((set) => ({
   setStatus: (status: RideStatus) => set({ status }),
   setRoute: (coords: LatLng[]) => set({ routeCoordinates: coords }),
   addSegment: (segment: RouteSegment) =>
-    set((state) => ({ segments: [...state.segments, segment] })),
-  clearSegments: () => set({ segments: [], activeSegmentIndex: 0 }),
-  setTravelledIndex: (index: number) => set({ travelledIndex: index }),
+    set((state) => ({ 
+      segments: [...state.segments, segment],
+      activeSegmentId: segment.id
+    })),
+  updateSegment: (id: string, updates: Partial<RouteSegment>) =>
+    set((state) => ({
+      segments: state.segments.map((s) => (s.id === id ? { ...s, ...updates } : s)),
+    })),
+  clearSegments: () => set({ segments: [], activeSegmentId: null }),
   setEta: (eta: number) => set({ eta }),
   setDistance: (distance: number) => set({ distance }),
   setCaptain: (captain: Captain | null) => set({ captain }),
@@ -48,8 +56,6 @@ export const useTrackingStore = create<TrackingStore>((set) => ({
       extraFare: extra,
       totalFare: base + extra,
     }),
-  setExtraPromptVisible: (visible: boolean) => set({ isExtraPromptVisible: visible }),
   setSimulationMode: (enabled: boolean) => set({ isSimulationMode: enabled }),
   reset: () => set(initialState),
 }));
-

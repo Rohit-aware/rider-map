@@ -19,6 +19,10 @@ const STATUS_LABELS: Record<RideStatus, string> = {
   captain_arrived: 'Captain arrived',
   otp_verification: 'Verify OTP: 4921',
   ride_started: 'On the way',
+  approaching_destination: 'Almost there',
+  destination_reached: 'Destination reached',
+  decision_pending: 'Trip paused',
+  extra_route_active: 'Extended ride',
   completed: 'Arrived',
 };
 
@@ -31,6 +35,10 @@ const STATUS_COLORS: Record<RideStatus, string> = {
   captain_arrived: COLORS.success,
   otp_verification: COLORS.warning,
   ride_started: COLORS.warning,
+  approaching_destination: COLORS.warning,
+  destination_reached: COLORS.success,
+  decision_pending: COLORS.warning,
+  extra_route_active: COLORS.accentOrange,
   completed: COLORS.success,
 };
 

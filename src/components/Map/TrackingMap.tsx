@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import MapView, { PROVIDER_GOOGLE, Marker } from 'react-native-maps';
-import { useTrackingStore } from '../../store/trackingStore';
+import { useTrackingStore } from '../../ride/store/trackingStore';
 import { RoutePolyline } from './RoutePolyline';
 import { CaptainMarker } from './CaptainMarker';
 import { UserMarker } from './UserMarker';
@@ -20,6 +20,13 @@ const TRACKING_PITCH = 60;
 const TRACKING_DIST = 0.002;
 const IDLE_PITCH = 0;
 
+/**
+ * Map component for displaying the ride route and captain's movement.
+ * Manages camera positioning and rendering of map elements like routes and markers.
+ * 
+ * @param onSelectCaptain Callback function to handle captain selection.
+ * @returns A memoized MapView component.
+ */
 export const TrackingMap = React.memo(({ onSelectCaptain }: TrackingMapProps) => {
   const mapRef = useRef<MapView>(null);
 
@@ -118,10 +125,10 @@ export const TrackingMap = React.memo(({ onSelectCaptain }: TrackingMapProps) =>
     ...MAP_DELTA,
   };
 
-  const showNearby = status !== 'ride_started' && 
-                    status !== 'extra_route_active' && 
-                    status !== 'approaching_destination' &&
-                    status !== 'completed';
+  const showNearby = status !== 'ride_started' &&
+    status !== 'extra_route_active' &&
+    status !== 'approaching_destination' &&
+    status !== 'completed';
 
   return (
     <MapView

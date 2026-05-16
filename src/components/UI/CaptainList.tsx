@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Captain } from '../../types';
 import { COLORS } from '../../constants';
-import { useTrackingStore } from '../../store/trackingStore';
+import { useTrackingStore } from '../../ride/store/trackingStore';
 import { VehicleSvgIcon } from './VehicleSvgIcon';
 
 const VEHICLE_DISPLAY_NAMES: Record<string, string> = {

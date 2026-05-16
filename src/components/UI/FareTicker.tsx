@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
-import { useTrackingStore } from '../../store/trackingStore';
+import { useTrackingStore } from '../../ride/store/trackingStore';
 import { COLORS } from '../../constants';
 
 export const FareTicker = () => {
