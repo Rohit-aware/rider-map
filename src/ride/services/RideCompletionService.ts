@@ -12,47 +12,31 @@ export const RideCompletionService = {
    * @param cleanupCallback - Optional callback for additional cleanup logic.
    */
   finalizeTrip(cleanupCallback?: () => void) {
-    const state = useTrackingStore.getState();
-    
-    if (state.status === 'completed') {
-      logger.warn('Trip already completed, skipping double finalization.');
-      return;
-    }
-
-    logger.info('Finalizing trip...');
+    logger.info('Starting rating flow...');
     
     useTrackingStore.setState({ 
-      status: 'completed',
+      status: 'rating_pending',
     });
+  },
 
-    // Delay cleanup to allow UI to reflect final state
+  /**
+   * Performs the final cleanup after rating or skip.
+   */
+  performCleanup(cleanupCallback?: () => void) {
+    const { userLocation, captainLocation, reset, segments, hideSegments } = useTrackingStore.getState();
+    const finalLoc = captainLocation || userLocation;
+
+    if (segments.length > 0) {
+      hideSegments();
+    }
+
     setTimeout(() => {
-      const currentState = useTrackingStore.getState();
-      if (currentState.status !== 'completed') return;
-
-      logger.info('[Finalize] Executing delayed cleanup');
-      
-      const { userLocation, reset, segments } = useTrackingStore.getState();
-
-      // 1. Visual "whiteout" to prevent native polyline glitches
-      if (segments.length > 0) {
-        useTrackingStore.setState({
-          segments: segments.map(s => ({ ...s, color: '#FFFFFF', visualState: 'hidden' }))
-        });
+      reset();
+      if (finalLoc) {
+        useTrackingStore.setState({ userLocation: finalLoc });
+        DiscoveryService.triggerDiscovery(finalLoc);
       }
-
-      // 2. Final Reset after whiteout bridge sync
-      setTimeout(() => {
-        reset(); // Status becomes 'searching'
-        
-        // Use the final location (userLocation at destination) to find new cabs
-        if (userLocation) {
-          useTrackingStore.setState({ userLocation });
-          DiscoveryService.triggerDiscovery(userLocation);
-        }
-
-        cleanupCallback?.();
-      }, 100);
-    }, 2000);
+      cleanupCallback?.();
+    }, 500);
   }
 };

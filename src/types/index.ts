@@ -22,6 +22,7 @@ export type RideStatus =
   | 'destination_reached'
   | 'decision_pending'
   | 'extra_route_active'
+  | 'rating_pending'
   | 'completed';
 
 export type RouteSegmentType = 'pickup' | 'original' | 'extension';
@@ -93,6 +94,7 @@ export interface TrackingActions {
   setRoute: (coords: LatLng[]) => void;
   addSegment: (segment: RouteSegment) => void;
   updateSegment: (id: string, updates: Partial<RouteSegment>) => void;
+  hideSegments: () => void;
   clearSegments: () => void;
   setEta: (eta: number) => void;
   setDistance: (distance: number) => void;

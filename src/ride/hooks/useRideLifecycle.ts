@@ -52,14 +52,15 @@ export function useRideLifecycle() {
    * Starts the main trip from the user's location to a random nearby destination.
    */
   const startTrip = useCallback(async () => {
-    const { userLocation, segments } = useTrackingStore.getState();
+    const { userLocation, segments, hideSegments } = useTrackingStore.getState();
     if (!userLocation || !mountedRef.current) return;
 
-    // Hide previous segments (pickup route) instead of removing them to prevent map glitches
-    useTrackingStore.setState({
-      segments: segments.map(s => ({ ...s, visualState: 'hidden', completed: true }))
-    });
-    const dest = geo.getRandomNearbyLocation(userLocation, 5);
+    // 1. Visual Hide: Consistently mask pickup route before starting main trip
+    if (segments.length > 0) {
+      hideSegments();
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    const dest = geo.getRandomNearbyLocation(userLocation, 1);
     const routeData = await RouteService.getRoute(userLocation, dest);
 
     if (!mountedRef.current) return;
@@ -77,10 +78,15 @@ export function useRideLifecycle() {
    * Starts the simulation of the captain moving towards the user.
    */
   const confirmBooking = useCallback(async () => {
-    // 1. Reset state for new booking session
-    const { reset, userLocation, setRideId, setCaptain, setStatus, nearbyCaptains } = useTrackingStore.getState();
+    const { segments, hideSegments, reset, userLocation, setRideId, setCaptain, setStatus, nearbyCaptains } = useTrackingStore.getState();
     let captain = useTrackingStore.getState().captain;
-    
+
+    // 1. Hide existing segments before resetting to prevent ghost polylines
+    if (segments.length > 0) {
+      hideSegments();
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
     reset();
 
     if (!captain && nearbyCaptains.length > 0) {
@@ -122,18 +128,18 @@ export function useRideLifecycle() {
    * @param km - Distance in kilometers to extend the ride.
    */
   const extendRide = useCallback(async (km: number) => {
-    const { captainLocation, segments, setStatus } = useTrackingStore.getState();
+    const { captainLocation, segments, setStatus, hideSegments } = useTrackingStore.getState();
     if (!captainLocation || segments.length === 0) return;
 
     const lastSegment = segments[segments.length - 1];
     const extendedCoords = extendRoute(lastSegment.coordinates, km);
     const totalDist = geo.computeRouteDistanceMeters(extendedCoords);
 
-    // Hide previous segments (main trip) visually
-    useTrackingStore.setState({
-      segments: segments.map(s => ({ ...s, visualState: 'hidden', completed: true })),
-      status: 'extra_route_active'
-    });
+    // 1. Visual Hide: Mask original trip before starting extension
+    hideSegments();
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    setStatus('extra_route_active');
 
     await runSimulation(
       extendedCoords,
@@ -175,5 +181,6 @@ export function useRideLifecycle() {
     sheetRef,
     handleOpenSheet,
     handleSelectCaptain,
+    completeRating: () => RideCompletionService.performCleanup(cancelAndReset),
   };
 }

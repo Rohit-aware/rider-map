@@ -51,24 +51,23 @@ export function useRideCleanup(stopSimulation: () => void) {
     stopSimulation();
     clearAllTimeouts();
     
-    const { segments, captainLocation, userLocation, reset } = useTrackingStore.getState();
+    const { segments, captainLocation, userLocation, reset, hideSegments } = useTrackingStore.getState();
     const finalLoc = captainLocation || userLocation;
-
-    // 1. Visual "whiteout" to prevent native polyline glitches
+ 
+    // 1. Visual Hide: Update state to mark segments as hidden/white
+    // This forces the native map to "stop drawing" while component is still mounted
     if (segments.length > 0) {
-      useTrackingStore.setState({
-        segments: segments.map(s => ({ ...s, color: '#FFFFFF', visualState: 'hidden' }))
-      });
+      hideSegments();
     }
-
-    // 2. Short delay before terminal state reset
+ 
+    // 2. Native Sync & Purge: Increased delay (500ms) for reliable bridge synchronization
     setTimeout(() => {
       reset();
       if (finalLoc) {
         useTrackingStore.setState({ userLocation: finalLoc });
         DiscoveryService.triggerDiscovery(finalLoc);
       }
-    }, 100);
+    }, 500);
   }, [stopSimulation, clearAllTimeouts]);
 
   return { 

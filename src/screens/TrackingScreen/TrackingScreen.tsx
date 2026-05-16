@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TrackingMap } from '../../components/Map/TrackingMap';
 import { TrackingBottomSheet } from '../../ride/components/TrackingBottomSheet';
 import { ExtensionBottomSheet } from '../../ride/components/ExtensionBottomSheet';
+import { RatingBottomSheet } from '../../ride/components/RatingBottomSheet';
 import { useRideLifecycle } from '../../ride/hooks/useRideLifecycle';
 import { COLORS } from '../../constants';
 import { LayoutGrid } from 'lucide-react-native';
@@ -10,7 +11,7 @@ import { FareTicker } from '../../components/UI/FareTicker';
 import { SimulationDevToolsProvider } from '../../components/Debug/SimulationDevTools';
 
 const TrackingView = () => {
-  const { confirmBooking, cancelRide, extendRide, endRide, handleOpenSheet, handleSelectCaptain, sheetRef } = useRideLifecycle();
+  const { confirmBooking, cancelRide, extendRide, endRide, completeRating, handleOpenSheet, handleSelectCaptain, sheetRef } = useRideLifecycle();
 
   return (
     <View style={styles.container}>
@@ -34,6 +35,10 @@ const TrackingView = () => {
       <ExtensionBottomSheet
         onExtend={extendRide}
         onEnd={endRide}
+      />
+
+      <RatingBottomSheet
+        onComplete={completeRating}
       />
 
       <FareTicker />

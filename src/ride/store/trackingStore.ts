@@ -43,6 +43,14 @@ export const useTrackingStore = create<TrackingStore>((set) => ({
     set((state) => ({
       segments: state.segments.map((s) => (s.id === id ? { ...s, ...updates } : s)),
     })),
+  hideSegments: () =>
+    set((state) => ({
+      segments: state.segments.map((s) => ({
+        ...s,
+        visualState: 'hidden',
+        color: '#FFFFFF', // Whiteout for native bridge sync
+      })),
+    })),
   clearSegments: () => set({ segments: [], activeSegmentId: null }),
   setEta: (eta: number) => set({ eta }),
   setDistance: (distance: number) => set({ distance }),

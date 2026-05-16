@@ -13,7 +13,6 @@ import { COLORS } from '../../constants';
 export const RoutePolyline = () => {
   const segments = useTrackingStore((s) => s.segments);
   const captainLocation = useTrackingStore((s) => s.captainLocation);
-  const status = useTrackingStore((s) => s.status);
   const rideId = useTrackingStore((s) => s.rideId);
 
   const [syncedLoc, setSyncedLoc] = React.useState(captainLocation);
@@ -31,7 +30,7 @@ export const RoutePolyline = () => {
     return null;
   }
 
-  const polylineKey = `${rideId || 'no-ride'}-${status}-${segments.length}`;
+  const polylineKey = `${rideId || 'no-ride'}-${segments.length}`;
 
   return (
     <>
@@ -41,9 +40,12 @@ export const RoutePolyline = () => {
         const isHidden = segment.visualState === 'hidden';
         const isCompleted = segment.completed;
         
+        // Use background color or transparent to keep the component mounted while hiding it visually
         const segmentColor = isHidden 
-          ? 'transparent' 
+          ? (segment.color === '#FFFFFF' ? '#FFFFFF' : 'transparent') 
           : segment.color || (isExtra ? COLORS.accentOrange : COLORS.routeAhead);
+        
+        const strokeWidth = isHidden ? 0 : 4;
 
         const travelledCoords = segment.coordinates.slice(0, segment.travelledIndex + 1);
         if (!isCompleted && syncedLoc) {
@@ -53,32 +55,33 @@ export const RoutePolyline = () => {
         const aheadCoords = !isCompleted
           ? segment.coordinates.slice(segment.travelledIndex + 1)
           : [];
-        if (!isCompleted && syncedLoc && aheadCoords.length > 0) {
-          aheadCoords.unshift(syncedLoc);
-        }
+        
+        // We MUST keep both polylines mounted to prevent native "ghost" glitches.
+        // If ahead is empty, we use a single point at the end of travelled to keep it valid but hidden.
+        const safeAheadCoords = aheadCoords.length > 0 
+          ? (syncedLoc && !isCompleted ? [syncedLoc, ...aheadCoords] : aheadCoords)
+          : [travelledCoords[travelledCoords.length - 1] || segment.coordinates[0]];
 
         return (
           <React.Fragment key={`${segment.id}-${polylineKey}`}>
             <Polyline
               coordinates={travelledCoords}
               strokeColor={segmentColor}
-              strokeWidth={4}
+              strokeWidth={strokeWidth}
               lineJoin="round"
               lineCap="round"
               zIndex={2}
             />
 
-            {!isCompleted && aheadCoords.length > 0 && (
-              <Polyline
-                coordinates={aheadCoords}
-                strokeColor={segmentColor}
-                strokeWidth={isExtra ? 4 : 4}
-                lineJoin="round"
-                lineCap="round"
-                zIndex={3}
-                lineDashPattern={isExtra ? [10, 10] : undefined}
-              />
-            )}
+            <Polyline
+              coordinates={safeAheadCoords}
+              strokeColor={segmentColor}
+              strokeWidth={!isCompleted && aheadCoords.length > 0 ? strokeWidth : 0}
+              lineJoin="round"
+              lineCap="round"
+              zIndex={3}
+              lineDashPattern={isExtra ? [10, 10] : undefined}
+            />
           </React.Fragment>
         );
       })}

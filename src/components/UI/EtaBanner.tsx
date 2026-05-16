@@ -23,6 +23,7 @@ const STATUS_LABELS: Record<RideStatus, string> = {
   destination_reached: 'Destination reached',
   decision_pending: 'Trip paused',
   extra_route_active: 'Extended ride',
+  rating_pending: 'Trip ended',
   completed: 'Arrived',
 };
 
@@ -39,6 +40,7 @@ const STATUS_COLORS: Record<RideStatus, string> = {
   destination_reached: COLORS.success,
   decision_pending: COLORS.warning,
   extra_route_active: COLORS.accentOrange,
+  rating_pending: COLORS.success,
   completed: COLORS.success,
 };
 

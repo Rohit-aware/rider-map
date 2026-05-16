@@ -52,7 +52,7 @@ export const TrackingBottomSheet = React.forwardRef<TrackingBottomSheetRef, Trac
   const hasNearby = status === 'captains_nearby' || status === 'captain_selected';
   const isVerifying = status === 'otp_verification';
 
-  const isVisible = status !== 'decision_pending' && status !== 'completed';
+  const isVisible = status !== 'decision_pending' && status !== 'rating_pending' && status !== 'completed';
 
   React.useImperativeHandle(ref, () => ({
     present: () => sheetRef.current?.present(),
