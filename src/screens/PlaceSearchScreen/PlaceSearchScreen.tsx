@@ -74,7 +74,14 @@ export const PlaceSearchScreen = () => {
               clearButtonMode="while-editing"
               returnKeyType="search"
             />
-            {isLoading && <ActivityIndicator size="small" color={COLORS.primary} style={styles.loader} />}
+            {isLoading && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 8, paddingRight: 8 }}>
+                <ActivityIndicator size="small" color={COLORS.primary} />
+                <Text style={{ marginLeft: 6, color: COLORS.primary, fontSize: 13, fontWeight: '600' }}>
+                  Searching...
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 

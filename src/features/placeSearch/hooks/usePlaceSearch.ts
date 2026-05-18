@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { searchService } from '../services/PlaceSearchService';
 import { PlaceSuggestion } from '../types';
+import { useTrackingStore } from '../../../ride/store/trackingStore';
 
 export const usePlaceSearch = (debounceMs: number = 500) => {
   const [query, setQuery] = useState('');
@@ -27,7 +28,9 @@ export const usePlaceSearch = (debounceMs: number = 500) => {
     setError(null);
 
     try {
-      const data = await searchService.search(searchQuery, abortControllerRef.current.signal);
+      const userLocation = useTrackingStore.getState().userLocation;
+      const location = userLocation ? { latitude: userLocation.latitude, longitude: userLocation.longitude } : undefined;
+      const data = await searchService.search(searchQuery, abortControllerRef.current.signal, location);
       setResults(data);
     } catch (err: any) {
       if (err.name !== 'AbortError') {

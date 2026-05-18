@@ -16,8 +16,8 @@ export class PlaceSearchService {
     return PlaceSearchService.instance;
   }
 
-  async search(query: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
-    return this.provider.searchPlaces(query, signal);
+  async search(query: string, signal?: AbortSignal, location?: { latitude: number; longitude: number }): Promise<PlaceSuggestion[]> {
+    return this.provider.searchPlaces(query, signal, location);
   }
 }
 

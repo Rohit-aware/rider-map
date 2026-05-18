@@ -7,11 +7,11 @@ import { offsetLatLng } from './geo';
  */
 export const generateNearbyTaxis = (userLoc: LatLng): Captain[] => {
   const offsets = [
-    { lat: 1.2, lng: -1.5 },
-    { lat: -0.8, lng: 1.2 },
-    { lat: 1.5, lng: 0.9 },
-    { lat: -1.2, lng: -1.4 },
-    { lat: 0.5, lng: -2.0 }
+    { lat: 0.4, lng: -0.5 },
+    { lat: -0.3, lng: 0.6 },
+    { lat: 0.5, lng: 0.2 },
+    { lat: -0.4, lng: -0.3 },
+    { lat: 0.2, lng: -0.6 }
   ];
 
   return MOCK_CAPTAINS
