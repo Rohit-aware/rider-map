@@ -9,18 +9,35 @@ export interface DirectionsResult {
   durationSeconds: number;
 }
 
+async function withRetry<T>(fn: () => Promise<T | null>, retries = 2): Promise<T | null> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const result = await fn();
+      if (result) return result;
+    } catch (e) {
+      if (i === retries - 1) throw e;
+    }
+    // Small backoff
+    await new Promise(r => setTimeout(r, 500 * (i + 1)));
+  }
+  return null;
+}
+
 export async function fetchDirections(
   origin: LatLng,
   destination: LatLng,
 ): Promise<DirectionsResult | null> {
-  const google = await fetchGoogleDirections(origin, destination);
+  // Try Google with retry
+  const google = await withRetry(() => fetchGoogleDirections(origin, destination));
   if (google) return google;
 
-  logger.warn('[Directions] Google failed, trying OSRM...');
-  const osrm = await fetchOSRMDirections(origin, destination);
+  logger.warn('[Directions] Google failed (all retries), trying OSRM...');
+  
+  // Try OSRM with retry
+  const osrm = await withRetry(() => fetchOSRMDirections(origin, destination));
   if (osrm) return osrm;
 
-  logger.error('[Directions] Both Google and OSRM failed');
+  logger.error('[Directions] Both Google and OSRM failed after all retries');
   return null;
 }
 

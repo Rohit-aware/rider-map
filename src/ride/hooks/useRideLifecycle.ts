@@ -52,7 +52,7 @@ export function useRideLifecycle() {
    * Starts the main trip from the user's location to a random nearby destination.
    */
   const startTrip = useCallback(async () => {
-    const { userLocation, segments, hideSegments } = useTrackingStore.getState();
+    const { userLocation, segments, hideSegments, selectedDestination, setDestination } = useTrackingStore.getState();
     if (!userLocation || !mountedRef.current) return;
 
     // 1. Visual Hide: Consistently mask pickup route before starting main trip
@@ -60,7 +60,13 @@ export function useRideLifecycle() {
       hideSegments();
       await new Promise(resolve => setTimeout(resolve, 100));
     }
-    const dest = geo.getRandomNearbyLocation(userLocation, 1);
+
+    const dest = selectedDestination 
+      ? { latitude: selectedDestination.latitude, longitude: selectedDestination.longitude }
+      : geo.getRandomNearbyLocation(userLocation, 1);
+    
+    setDestination(dest);
+
     const routeData = await RouteService.getRoute(userLocation, dest);
 
     if (!mountedRef.current) return;
@@ -78,7 +84,15 @@ export function useRideLifecycle() {
    * Starts the simulation of the captain moving towards the user.
    */
   const confirmBooking = useCallback(async () => {
-    const { segments, hideSegments, reset, userLocation, setRideId, setCaptain, setStatus, nearbyCaptains } = useTrackingStore.getState();
+    const { 
+      segments, 
+      hideSegments, 
+      reset, 
+      userLocation, 
+      nearbyCaptains, 
+      selectedDestination,
+      setStatus
+    } = useTrackingStore.getState();
     let captain = useTrackingStore.getState().captain;
 
     // 1. Hide existing segments before resetting to prevent ghost polylines
@@ -88,17 +102,23 @@ export function useRideLifecycle() {
     }
 
     reset();
-
+    
     if (!captain && nearbyCaptains.length > 0) {
       captain = nearbyCaptains[0];
     }
 
-    if (!captain?.location || !userLocation || !mountedRef.current) return;
+    const rideId = `RIDE_${Date.now()}`;
+    
+    // 2. Setup session atomically after reset to preserve context
+    useTrackingStore.setState({ 
+      userLocation, 
+      selectedDestination: selectedDestination || null,
+      rideId,
+      captain,
+      status: 'captain_found'
+    });
 
-    // 2. Setup session
-    setRideId(`RIDE_${Date.now()}`);
-    setCaptain(captain);
-    useTrackingStore.setState({ userLocation });
+    if (!captain?.location || !userLocation || !mountedRef.current) return;
 
     const routeData = await RouteService.getRoute(captain.location, userLocation);
     if (!mountedRef.current) return;

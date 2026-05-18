@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { View, StyleSheet, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { useTrackingStore } from '../store/trackingStore';
 import { COLORS } from '../../constants';
@@ -9,7 +9,7 @@ import { COLORS } from '../../constants';
  */
 interface ExtensionBottomSheetProps {
   /** Callback to extend the ride by a specific distance in kilometers. */
-  onExtend: (km: number) => void;
+  onExtend: (km: number) => void | Promise<void>;
   /** Callback to finalize and end the ride. */
   onEnd: () => void;
 }
@@ -22,8 +22,18 @@ export const ExtensionBottomSheet = ({ onExtend, onEnd }: ExtensionBottomSheetPr
   const status = useTrackingStore((s) => s.status);
   const sheetRef = useRef<TrueSheet>(null);
   const [selectedKm, setSelectedKm] = useState(1);
+  const [isExtending, setIsExtending] = useState(false);
 
   const isVisible = status === 'decision_pending';
+
+  const handleExtend = async () => {
+    setIsExtending(true);
+    try {
+      await onExtend(selectedKm);
+    } finally {
+      setIsExtending(false);
+    }
+  };
 
   useEffect(() => {
     if (isVisible) {
@@ -62,8 +72,19 @@ export const ExtensionBottomSheet = ({ onExtend, onEnd }: ExtensionBottomSheetPr
         </View>
 
         <View style={styles.actions}>
-          <TouchableOpacity style={styles.extendBtn} onPress={() => onExtend(selectedKm)}>
-            <Text style={styles.extendText}>EXTEND RIDE</Text>
+          <TouchableOpacity 
+            style={[styles.extendBtn, isExtending && { opacity: 0.8 }]} 
+            onPress={handleExtend}
+            disabled={isExtending}
+          >
+            {isExtending ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <ActivityIndicator color="white" size="small" />
+                <Text style={styles.extendText}>EXTENDING...</Text>
+              </View>
+            ) : (
+              <Text style={styles.extendText}>EXTEND RIDE</Text>
+            )}
           </TouchableOpacity>
           <TouchableOpacity style={styles.endBtn} onPress={onEnd}>
             <Text style={styles.endText}>END RIDE</Text>

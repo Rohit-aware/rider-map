@@ -25,6 +25,8 @@ interface TrackingBottomSheetProps {
   onConfirm: () => void;
   /** Callback to cancel the current search or ride. */
   onCancel: () => void;
+  /** Callback to initiate destination search. */
+  onSearchDestination: () => void;
 }
 
 /**
@@ -39,6 +41,7 @@ export const TrackingBottomSheet = React.forwardRef<TrackingBottomSheetRef, Trac
   onSelect,
   onConfirm,
   onCancel,
+  onSearchDestination,
 }, ref) => {
   const status = useTrackingStore((s) => s.status);
   const captain = useTrackingStore((s) => s.captain);
@@ -78,6 +81,7 @@ export const TrackingBottomSheet = React.forwardRef<TrackingBottomSheetRef, Trac
           captains={nearbyCaptains}
           onSelect={onSelect}
           onBook={onConfirm}
+          onSearchDestination={onSearchDestination}
         />
       );
     }
